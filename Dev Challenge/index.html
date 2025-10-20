@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dev Challenge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap" rel="stylesheet">
+        
+    <style>
+        body {
+            font-family: "Oswald", sans-serif;
+            background-color: #F7F7FF;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #C03221;
+            padding: 20px;
+        }
+        
+        h1 {
+            color: #F2D0A4;
+            text-align: center;
+        }
+        
+        .form-wrapper {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #fafafa;
+            border: 1px solid #ddd;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+                
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+        
+        input, select {
+            padding: 8px;
+            border: 1px solid #ccc;
+            font-size: 12px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        button {
+            flex: 1;
+            background-color: #545E75;
+            color: white;
+            padding: 10px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background-color: #3c4353;
+        }
+        
+        .error {
+            color: red;
+            background-color: #ffe6e6;
+            border: 1px solid red;
+            padding: 10px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .error.show {
+            display: block;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            font-size: 20px;
+            color: #F2D0A4;
+            display: none;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .results {
+            display: none;
+        }
+        
+        .results.show {
+            display: block;
+        }
+        
+        .results h2 {
+            color: #F2D0A4;
+            margin-top: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .metric {
+            padding: 15px;
+            background: #fafafa;
+            border: 1px solid #ddd;
+        }
+        
+        .metric-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            font-size: 11px;
+            color: #666;
+            font-weight: bold;
+        }
+        
+        .positive {
+            color: green !important;
+        }
+        
+        .negative {
+            color: red !important;
+        }
+        
+        .trades-section h3 {
+            color: #F2D0A4;
+            margin: 20px 0 10px 0;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        
+        th {
+            background-color: #e8e8e8;
+            color: #333;
+            padding: 10px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 12px;
+            border: 1px solid #ccc;
+        }
+        
+        td {
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            font-size: 12px;
+        }
+        
+        .no-trades {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+        }
+
+        p{
+            text-align: center;
+            color: #F2D0A4;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Dev Challenge</h1>
+        
+        <p>Running Constant Price Threshold Strategy</p>
+        <div class="form-wrapper">
+                <div class="form-group">
+                    <label for="ticker">Ticker</label>
+                    <input type="text" id="ticker" placeholder="e.g., AAPL" value="AAPL">
+                </div>
+                
+                <div class="form-group">
+                    <label for="start-date">Start Date</label>
+                    <input type="date" id="start-date" value="2024-01-01">
+                </div>
+                
+                <div class="form-group">
+                    <label for="end-date">End Date</label>
+                    <input type="date" id="end-date" value="2024-12-31">
+                </div>
+                
+                <div class="form-group">
+                    <label for="threshold">Price Threshold ($)</label>
+                    <input type="number" id="threshold" placeholder="e.g., 150" step="0.01" value="150">
+                </div>
+                
+                <div class="form-group">
+                    <label for="hold-days">Hold Days</label>
+                    <input type="number" id="hold-days" placeholder="e.g., 5" min="1" value="5">
+                </div>
+
+            
+            <div class="button-group">
+                <button onclick="runBacktest()">Run Backtest</button>
+            </div>
+        </div>
+        
+        <div class="error" id="error"></div>
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            Running backtest...
+        </div>
+        
+        <div class="results" id="results">
+            <h2>📊 Backtest Results</h2>
+            
+            <div class="metrics" id="metrics-container"></div>
+            
+            <div class="trades-section">
+                <h3>Trade Details</h3>
+                <div class="table-wrapper">
+                    <table id="trades-table">
+                        <thead>
+                            <tr>
+                                <th>Entry Date</th>
+                                <th>Entry Price</th>
+                                <th>Exit Date</th>
+                                <th>Exit Price</th>
+                                <th>Profit ($)</th>
+                                <th>Return (%)</th>
+                                <th>Days Held</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trades-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:8000";
+
+        async function runBacktest() {
+            const ticker = document.getElementById('ticker').value;
+            const startDate = document.getElementById('start-date').value;
+            const endDate = document.getElementById('end-date').value;
+            const threshold = parseFloat(document.getElementById('threshold').value);
+            const holdDays = parseInt(document.getElementById('hold-days').value);
+
+            const errorDiv = document.getElementById('error');
+            const loadingDiv = document.getElementById('loading');
+            const resultsDiv = document.getElementById('results');
+
+            // Clear previous errors
+            errorDiv.textContent = '';
+            errorDiv.classList.remove('show');
+            loadingDiv.classList.remove('show');
+            resultsDiv.classList.remove('show');
+
+            // Validate inputs
+            if (!ticker || !startDate || !endDate || !threshold || !holdDays) {
+                errorDiv.textContent = 'Please fill in all fields';
+                errorDiv.classList.add('show');
+                return;
+            }
+
+            if (threshold <= 0 || holdDays <= 0) {
+                errorDiv.textContent = 'Threshold and Hold Days must be positive';
+                errorDiv.classList.add('show');
+                return;
+            }
+
+            const payload = {
+                ticker: ticker.toUpperCase(),
+                start_date: startDate,
+                end_date: endDate,
+                threshold: threshold,
+                hold_days: holdDays
+            };
+
+            console.log("Sending payload:", payload);
+            loadingDiv.classList.add('show');
+
+            try {
+                const response = await fetch(`${API_URL}/backtest`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                console.log("Response:", data);
+
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Backtest failed');
+                }
+
+                displayResults(data.results);
+                resultsDiv.classList.add('show');
+
+            } catch (error) {
+                console.error("Error:", error);
+                errorDiv.textContent = `Error: ${error.message}`;
+                errorDiv.classList.add('show');
+            } finally {
+                loadingDiv.classList.remove('show');
+            }
+        }
+
+        function displayResults(results) {
+            const metricsContainer = document.getElementById('metrics-container');
+            
+            const metrics = [
+                { label: 'Total Trades', value: results.total_trades, format: 'number' },
+                { label: 'Win Probability', value: results.win_probability, format: 'percent' },
+                { label: 'Total Profit/Loss', value: results.total_profit, format: 'currency', isValue: true },
+                { label: 'Annualized Return', value: results.annualized_return, format: 'percent', isValue: true },
+                { label: 'Max Profit', value: results.max_profit, format: 'currency' },
+                { label: 'Max Drawdown', value: results.max_drawdown, format: 'percent', isNegative: true },
+                { label: 'Avg Profit/Trade', value: results.avg_profit_per_trade, format: 'currency', isValue: true },
+                { label: 'Winning Trades', value: results.winning_trades, format: 'number' }
+            ];
+
+            metricsContainer.innerHTML = metrics.map(m => {
+                let formattedValue = '';
+                let cssClass = '';
+
+                if (m.format === 'currency') {
+                    formattedValue = `$${Math.abs(m.value).toFixed(2)}`;
+                    cssClass = m.value < 0 ? 'negative' : 'positive';
+                    if (m.isValue && m.value < 0) cssClass = 'negative';
+                } else if (m.format === 'percent') {
+                    formattedValue = `${m.value.toFixed(2)}%`;
+                    cssClass = m.isNegative ? 'negative' : (m.value >= 0 ? 'positive' : 'negative');
+                } else {
+                    formattedValue = m.value.toString();
+                }
+
+                return `
+                    <div class="metric">
+                        <div class="metric-label">${m.label}</div>
+                        <div class="metric-value ${cssClass}">${formattedValue}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Display trades
+            const tradesBody = document.getElementById('trades-body');
+            if (results.trades && results.trades.length > 0) {
+                tradesBody.innerHTML = results.trades.map(trade => `
+                    <tr>
+                        <td>${new Date(trade.entry_date).toLocaleDateString()}</td>
+                        <td>$${parseFloat(trade.entry_price).toFixed(2)}</td>
+                        <td>${new Date(trade.exit_date).toLocaleDateString()}</td>
+                        <td>$${parseFloat(trade.exit_price).toFixed(2)}</td>
+                        <td class="${trade.profit >= 0 ? 'positive' : 'negative'}">
+                            $${trade.profit.toFixed(2)}
+                        </td>
+                        <td class="${trade.profit_pct >= 0 ? 'positive' : 'negative'}">
+                            ${trade.profit_pct.toFixed(2)}%
+                        </td>
+                        <td>${trade.days_held}</td>
+                    </tr>
+                `).join('');
+            } else {
+                tradesBody.innerHTML = '<tr><td colspan="7" class="no-trades">No trades executed in this period</td></tr>';
+            }
+        }
+
+        // Allow Enter key to run backtest
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') runBacktest();
+        });
+    </script>
+</body>
+</html>
